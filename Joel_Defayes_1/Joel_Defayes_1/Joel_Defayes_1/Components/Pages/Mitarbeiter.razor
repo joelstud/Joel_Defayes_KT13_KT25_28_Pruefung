@@ -1,0 +1,180 @@
+﻿@page "/Mitarbeiter"
+@rendermode InteractiveServer
+
+@using Microsoft.EntityFrameworkCore
+
+<h3>Mitarbeiterdaten</h3>
+
+<hr />
+
+<div class="mb-3">
+    <h5>@(isEdit ? "Mitarbeiterdaten bearbeiten" : "Neue Mitarbeiterdaten anlegen")</h5>
+
+    <div class="mb-2">
+        <label>Klasse</label>
+        <input class="form-control" @bind="editModel.Klasse" />
+    </div>
+
+    <div class="mb-2">
+        <label>Datum</label>
+        <input class="form-control" type="date" @bind="datum" />
+    </div>
+
+    <div class="mb-2">
+        <label>Uhrzeit</label>
+        <input class="form-control" type="time" @bind="uhrzeit" />
+    </div>
+
+    <div class="mb-2">
+        <label>Lehrer</label>
+        <input class="form-control" @bind="editModel.Lehrer" />
+    </div>
+
+    <div class="mb-2">
+        <label>Schulzimmer</label>
+        <input class="form-control" @bind="editModel.Schulzimmer" />
+    </div>
+
+    <button class="btn btn-primary me-2" @onclick="SaveAsync">
+        @(isEdit ? "Ändern" : "Speichern")
+    </button>
+
+    @if (isEdit)
+    {
+        <button class="btn btn-secondary" @onclick="CancelEdit">Abbrechen</button>
+    }
+</div>
+
+<hr />
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Klasse</th>
+            <th>Datum</th>
+            <th>Uhrzeit</th>
+            <th>Lehrer</th>
+            <th>Schulzimmer</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in list)
+        {
+            <tr>
+                <td>@m.StundenplanId</td>
+                <td>@m.Klasse</td>
+                <td>@m.Datum</td>
+                <td>@m.Uhrzeit</td>
+                <td>@m.Lehrer</td>
+                <td>@m.Schulzimmer</td>
+                <td>
+                    <button class="btn btn-sm btn-warning me-1" @onclick="() => StartEdit(m)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteAsync(m.StundenplanId)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+
+    private Joel_Defayes_1.Models.MyDbContext db =
+        new Joel_Defayes_1.Models.MyDbContext();
+
+    private List<Joel_Defayes_1.Models.Mitarbeiterdaten> list = new();
+    private Joel_Defayes_1.Models.Mitarbeiterdaten editModel = new();
+    private bool isEdit = false;
+
+    private DateOnly datum;
+    private TimeOnly uhrzeit;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        list = await db.Set<Joel_Defayes_1.Models.Mitarbeiterdaten>()
+                       .AsNoTracking()
+                       .OrderBy(m => m.StundenplanId)
+                       .ToListAsync();
+    }
+
+    private void StartEdit(Joel_Defayes_1.Models.Mitarbeiterdaten source)
+    {
+        editModel = new Joel_Defayes_1.Models.Mitarbeiterdaten
+        {
+            StundenplanId = source.StundenplanId,
+            Klasse = source.Klasse,
+            Lehrer = source.Lehrer,
+            Schulzimmer = source.Schulzimmer
+        };
+
+        datum = source.Datum;
+        uhrzeit = source.Uhrzeit;
+
+        isEdit = true;
+    }
+
+    private void CancelEdit()
+    {
+        editModel = new Joel_Defayes_1.Models.Mitarbeiterdaten();
+        isEdit = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        db.ChangeTracker.Clear();
+
+        if (isEdit)
+        {
+            var entity = new Joel_Defayes_1.Models.Mitarbeiterdaten
+            {
+                StundenplanId = editModel.StundenplanId,
+                Klasse = editModel.Klasse,
+                Datum = datum,
+                Uhrzeit = uhrzeit,
+                Lehrer = editModel.Lehrer,
+                Schulzimmer = editModel.Schulzimmer
+            };
+
+            db.Attach(entity);
+            db.Entry(entity).State = EntityState.Modified;
+        }
+        else
+        {
+            await db.Set<Joel_Defayes_1.Models.Mitarbeiterdaten>().AddAsync(
+                new Joel_Defayes_1.Models.Mitarbeiterdaten
+                {
+                    Klasse = editModel.Klasse,
+                    Datum = datum,
+                    Uhrzeit = uhrzeit,
+                    Lehrer = editModel.Lehrer,
+                    Schulzimmer = editModel.Schulzimmer
+                });
+        }
+
+        await db.SaveChangesAsync();
+
+        editModel = new Joel_Defayes_1.Models.Mitarbeiterdaten();
+        isEdit = false;
+
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        db.ChangeTracker.Clear();
+
+        var entity = new Joel_Defayes_1.Models.Mitarbeiterdaten { StundenplanId = id };
+
+        db.Attach(entity);
+        db.Remove(entity);
+
+        await db.SaveChangesAsync();
+        await LoadAsync();
+    }
+}

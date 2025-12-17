@@ -1,0 +1,4 @@
+wwwroot\appsettings.Development.json
+wwwroot\appsettings.json
+C:\temp\Prüfungsaufgabe_Joel_Defayes\Joel_Defayes_KT13_KT25_28_Pruefung\Joel_Defayes_1\Joel_Defayes_1\Joel_Defayes_1.Client\wwwroot\appsettings.Development.json
+C:\temp\Prüfungsaufgabe_Joel_Defayes\Joel_Defayes_KT13_KT25_28_Pruefung\Joel_Defayes_1\Joel_Defayes_1\Joel_Defayes_1.Client\wwwroot\appsettings.json
